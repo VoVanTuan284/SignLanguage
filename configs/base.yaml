@@ -1,23 +1,35 @@
 # Cấu hình chung cho dự án Nhận diện Ngôn ngữ Ký hiệu Tiếng Việt (VSLR)
 project:
   name: "vietnamese-sign-language-recognition"
+  version: "v1-letters-digits"
   seed: 42
 
-kaggle:
-  # Cập nhật đường dẫn tới dataset trên Kaggle khi chạy huấn luyện
-  dataset_dir: "/kaggle/input/vietnamese-sign-language"
-  output_dir: "/kaggle/working"
+data:
+  # Đường dẫn mặc định chạy trực tiếp trên Kaggle Notebook
+  raw_dir: "/kaggle/input/vsl-vietnamese-sign-languages"
+  processed_dir: "/kaggle/working/processed"
+  num_workers: 4  # Số luồng CPU tiêu chuẩn trên Kaggle
 
 features:
-  # Trích xuất đặc trưng bằng MediaPipe (Hands / Pose / Holistic)
-  use_hands: true
-  use_pose: true
-  use_face: false
-  max_num_hands: 2
-  sequence_length: 30  # Số frame chuẩn hóa cho mỗi chuỗi ký hiệu động
+  # Trích xuất đặc trưng bằng MediaPipe Tasks (HandLandmarker >= 1.0)
+  hand_model_path: "checkpoints/hand_landmarker.task"
+  max_num_hands: 1
+  min_detection_confidence: 0.5
+  sequence_length: 30
   normalize_landmarks: true
+  include_geometric_features: true
+
+augmentation:
+  # Chỉ áp dụng lên tập train của từng fold để tránh Data Leakage
+  enabled: true
+  num_augmented_per_sample: 5
+  gaussian_jitter_std: 0.015
+  rotation_max_deg: 15.0
+  speed_factors: [0.85, 1.0, 1.15]
 
 evaluation:
+  strategy: "stratified_kfold"
+  n_splits: 3 # 3-Fold Cross-Validation cho bài toán ~3 video/nhãn
   metrics:
     - accuracy
     - f1_macro

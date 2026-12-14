@@ -1,0 +1,13 @@
+{
+  "dataset": "aresusayhi/vsl-vietnamese-sign-languages",
+  "total_files": 188659,
+  "total_media_files": 4362,
+  "num_classes_inferred": 1,
+  "extension_counts": {
+    ".json": 1,
+    ".npz": 184295,
+    ".csv": 1,
+    ".mp4": 4362
+  },
+  "pilot_hand_detection_rate": 0.56
+}

@@ -23,4 +23,4 @@ else:
             data = json.load(f)
             data.setdefault("model", path.stem)
             rows.append(data)
-    st.dataframe(pd.DataFrame(rows), use_container_width=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch")

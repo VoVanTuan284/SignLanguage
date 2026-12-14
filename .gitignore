@@ -23,6 +23,7 @@ checkpoints/*.pth
 checkpoints/*.pkl
 checkpoints/*.onnx
 checkpoints/*.h5
+checkpoints/*.task
 
 # Testing & Cache
 .pytest_cache/
