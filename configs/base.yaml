@@ -5,10 +5,10 @@ project:
   seed: 42
 
 data:
-  # Đường dẫn mặc định chạy trực tiếp trên Kaggle Notebook
-  raw_dir: "/kaggle/input/vsl-vietnamese-sign-languages"
+  # Làm việc trực tiếp với dataset trên Kaggle (không tải 20GB về máy cá nhân)
+  raw_dir: "/kaggle/input/datasets/aresusayhi/vsl-vietnamese-sign-languages"
   processed_dir: "/kaggle/working/processed"
-  num_workers: 4  # Số luồng CPU tiêu chuẩn trên Kaggle
+  num_workers: 4
 
 features:
   # Trích xuất đặc trưng bằng MediaPipe Tasks (HandLandmarker >= 1.0)
@@ -29,7 +29,7 @@ augmentation:
 
 evaluation:
   strategy: "stratified_kfold"
-  n_splits: 3 # 3-Fold Cross-Validation cho bài toán ~3 video/nhãn
+  n_splits: 3  # 3-Fold Cross-Validation cho bài toán ~3 video/nhãn
   metrics:
     - accuracy
     - f1_macro

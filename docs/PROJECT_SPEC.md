@@ -18,18 +18,15 @@ Tài liệu này tổng hợp các quyết định thiết kế, định hướn
 
 ---
 
-## 3. Dữ liệu & Quy trình Huấn luyện (Kaggle ➔ Local)
-- **Bộ dữ liệu:** Thuần **VSL** (`aresusayhi/vsl-vietnamese-sign-languages` trên Kaggle), không trộn dataset tiếng Anh (ASL/WLASL).
+## 3. Dữ liệu & Quy trình Huấn luyện (Trực tiếp trên Kaggle ➔ Phục vụ ở Local)
+- **Bộ dữ liệu:** Thuần **VSL** (`aresusayhi/vsl-vietnamese-sign-languages`), đọc và xử lý trực tiếp trên Kaggle (`/kaggle/input/...`), **không tải 20 GB dữ liệu về máy cá nhân**.
 - **Xử lý bài toán ít dữ liệu (~3 video/nhãn):**
-  - **Landmark-level Data Augmentation** (chỉ áp dụng lên tập Train của từng fold để tránh Data Leakage): Gaussian Jittering, Rotation ($-15^\circ$ đến $+15^\circ$), Temporal Warping / Speed Perturbation.
+  - **Landmark-level Data Augmentation** (`src/data/augmentation.py`, chỉ áp dụng lên tập Train của từng fold để tránh Data Leakage): Gaussian Jittering, Rotation ($-15^\circ$ đến $+15^\circ$), Temporal Warping / Speed Perturbation.
   - **Chiến lược đánh giá:** **3-Fold Stratified Cross-Validation** (mỗi fold dùng 2 video gốc + các bản augment để train, đánh giá trên 1 video gốc hoàn toàn chưa thấy).
-- **Chiến lược lưu trữ & huấn luyện:**
-  - Không lưu trữ dataset thô dung lượng lớn trong repo Git.
-  - Toàn bộ EDA, trích xuất đặc trưng và huấn luyện thực hiện trực tiếp trên **Kaggle** (`/kaggle/input/...`).
-  - Sau khi train & đánh giá trên Kaggle, tải về máy local 2 nhóm kết quả:
-    - Trọng số mô hình ➔ `checkpoints/`
-    - Báo cáo metrics (`.json`, `.csv`) & biểu đồ (`.png`) ➔ `reports/`
-- **Notebook EDA khởi đầu:** `kaggle/01_eda_dataset.ipynb`.
+- **Pipeline chạy trực tiếp trên Kaggle (`kaggle/`, `scripts/`):**
+  - `kaggle/01_eda_dataset.ipynb` & `kaggle/02_inspect_and_extract_v1.ipynb`: Khảo sát dữ liệu, kiểm tra `.npz` và lọc nhãn v1.
+  - `scripts/prepare_v1_labels.py` & `scripts/extract_landmarks.py`: Lọc chữ cái & số (v1) từ `Dataset/Labels/label.csv` và trích xuất đa luồng trên Kaggle ra `/kaggle/working/processed/landmarks.npz`.
+  - `scripts/train.py`: Train 3-Fold CV trên Kaggle GPU, sau đó tải mỗi `checkpoints/` và `reports/metrics/` về máy cá nhân để chạy Web.
 
 ---
 
