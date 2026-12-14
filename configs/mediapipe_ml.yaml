@@ -1,0 +1,18 @@
+# Cấu hình cho nhóm mô hình Machine Learning cổ điển trên đặc trưng MediaPipe
+model:
+  family: "classical_ml"
+  architectures:
+    - name: "svm"
+      kernel: "rbf"
+      C: 10.0
+      probability: true
+    - name: "random_forest"
+      n_estimators: 200
+      max_depth: null
+    - name: "mlp"
+      hidden_layer_sizes: [256, 128]
+      max_iter: 300
+
+feature_aggregation:
+  # Tổng hợp chuỗi frame thành vector cố định (mean, std, min, max)
+  aggregations: ["mean", "std"]

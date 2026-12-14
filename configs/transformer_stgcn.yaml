@@ -1,0 +1,16 @@
+# Cấu hình cho nhóm mô hình Transformer / ST-GCN
+model:
+  family: "transformer_stgcn"
+  architecture: "transformer"  # Lựa chọn: transformer | stgcn
+  d_model: 128
+  nhead: 4
+  num_encoder_layers: 3
+  dim_feedforward: 256
+  dropout: 0.2
+
+training:
+  epochs: 60
+  batch_size: 32
+  learning_rate: 0.0005
+  warmup_epochs: 5
+  weight_decay: 0.0001

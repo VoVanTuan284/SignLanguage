@@ -1,0 +1,15 @@
+# Cấu hình cho nhóm mô hình chuỗi (LSTM / BiLSTM / GRU)
+model:
+  family: "sequence_rnn"
+  architecture: "bilstm"  # Lựa chọn: lstm | bilstm | gru
+  hidden_size: 128
+  num_layers: 2
+  dropout: 0.3
+  bidirectional: true
+
+training:
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 10

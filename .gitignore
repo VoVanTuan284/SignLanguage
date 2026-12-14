@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints (tải từ Kaggle về local, tránh đẩy file nặng lên Git)
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.pkl
+checkpoints/*.onnx
+checkpoints/*.h5
+
+# Testing & Cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
