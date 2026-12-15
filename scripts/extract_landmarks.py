@@ -3,9 +3,12 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 from pathlib import Path
 import sys
 import urllib.request
+
+os.environ.setdefault("GLOG_minloglevel", "2")
 
 import cv2
 import numpy as np
@@ -166,11 +169,13 @@ def main() -> None:
         initializer=_init_worker,
         initargs=(feat_cfg,),
     ) as pool:
-        for res in pool.map(_process_one_file, tasks, chunksize=8):
+        for idx, res in enumerate(pool.map(_process_one_file, tasks, chunksize=8), start=1):
             if res is not None:
                 seq, lbl = res
                 X_list.append(seq)
                 y_list.append(lbl)
+            if idx % 200 == 0 or idx == len(tasks):
+                print(f"[PROGRESS] {idx} / {len(tasks)} files processed...", flush=True)
 
     X = np.stack(X_list, axis=0).astype(np.float32)
     y = np.array(y_list, dtype=np.int64)

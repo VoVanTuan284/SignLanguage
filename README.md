@@ -11,6 +11,7 @@ Mở Kaggle Notebook (bật **Internet: On**, **GPU T4**, gắn dataset `aresusa
 !git clone https://github.com/VoVanTuan284/SignLanguage.git /kaggle/working/SignLanguage
 %cd /kaggle/working/SignLanguage
 
+!pip install -q mediapipe
 !python scripts/extract_landmarks.py --workers 4
 !python scripts/train.py --config configs/mediapipe_ml.yaml
 !python scripts/train.py --config configs/sequence_rnn.yaml

@@ -3,16 +3,15 @@ model:
   family: "classical_ml"
   architectures:
     - name: "svm"
-      kernel: "rbf"
-      C: 10.0
-      probability: true
+      kernel: "linear"
+      C: 1.0
     - name: "random_forest"
-      n_estimators: 200
-      max_depth: null
+      n_estimators: 100
+      max_depth: 30
     - name: "mlp"
       hidden_layer_sizes: [256, 128]
-      max_iter: 300
+      max_iter: 100
 
 feature_aggregation:
-  # Tổng hợp chuỗi frame thành vector cố định (mean, std, min, max)
+  # Tổng hợp chuỗi frame thành vector cố định (mean, std)
   aggregations: ["mean", "std"]
