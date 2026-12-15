@@ -62,6 +62,7 @@ def build_single_split_with_all_classes(
     y: np.ndarray,
     aug_cfg: AugmentationConfig,
     include_geom: bool,
+    use_pose: bool,
     seed: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Keep ALL classes: multi-video classes get unseen val videos; 1-video classes use augmented val.
@@ -80,7 +81,7 @@ def build_single_split_with_all_classes(
             val_idx = idx[-1:]
             train_idx = idx[:-1]
             X_tr_c, y_tr_c = augment_training_fold(
-                X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom
+                X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
             )
             tr_X_parts.append(X_tr_c)
             tr_y_parts.append(y_tr_c)
@@ -90,12 +91,12 @@ def build_single_split_with_all_classes(
         else:
             # 1-video class: original + augmented copies for train; 2 independent augmented copies for val
             X_tr_c, y_tr_c = augment_training_fold(
-                X[idx], y[idx], config=aug_cfg, include_geometric=include_geom
+                X[idx], y[idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
             )
             tr_X_parts.append(X_tr_c)
             tr_y_parts.append(y_tr_c)
             val_augs = np.stack(
-                [augment_sequence(X[idx[0]], rng, aug_cfg, include_geometric=include_geom) for _ in range(2)],
+                [augment_sequence(X[idx[0]], rng, aug_cfg, include_geometric=include_geom, use_pose=use_pose) for _ in range(2)],
                 axis=0,
             )
             va_X_parts.append(val_augs)
@@ -228,6 +229,7 @@ def main() -> None:
         seed=seed,
     )
     include_geom = bool(base_cfg["features"].get("include_geometric_features", True))
+    use_pose = bool(base_cfg["features"].get("use_pose", True))
 
     model_cfg = exp_cfg["model"]
     family = model_cfg["family"]
@@ -240,7 +242,7 @@ def main() -> None:
         splits = list(skf.split(X, y))
     else:
         X_tr_all, y_tr_all, X_va_all, y_va_all, unseen_mask = build_single_split_with_all_classes(
-            X, y, aug_cfg=aug_cfg, include_geom=include_geom, seed=seed
+            X, y, aug_cfg=aug_cfg, include_geom=include_geom, use_pose=use_pose, seed=seed
         )
 
     if family == "classical_ml":
@@ -251,7 +253,7 @@ def main() -> None:
                 best_acc, best_est = -1.0, None
                 for fold, (train_idx, val_idx) in enumerate(splits, start=1):
                     X_tr, y_tr = augment_training_fold(
-                        X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom
+                        X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
                     )
                     est = build_classical_estimator(arch_cfg, seed)
                     est.fit(aggregate_sequence_features(X_tr), y_tr)
@@ -307,7 +309,7 @@ def main() -> None:
             best_acc, best_state = -1.0, None
             for fold, (train_idx, val_idx) in enumerate(splits, start=1):
                 X_tr, y_tr = augment_training_fold(
-                    X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom
+                    X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
                 )
                 model, preds, lat = train_pytorch_run(
                     X_tr, y_tr, X[val_idx], y[val_idx], num_classes, model_cfg, exp_cfg["training"], device

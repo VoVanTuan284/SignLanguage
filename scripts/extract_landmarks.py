@@ -19,9 +19,13 @@ from src.features.extractor import ExtractorConfig, LandmarkExtractor
 
 VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
-TASK_MODEL_URL = (
+HAND_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/"
     "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+)
+POSE_MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/"
+    "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
 )
 
 _WORKER_EXTRACTOR: LandmarkExtractor | None = None
@@ -32,18 +36,30 @@ def _init_worker(cfg_dict: dict) -> None:
     _WORKER_EXTRACTOR = LandmarkExtractor(ExtractorConfig(**cfg_dict))
 
 
-def _read_media_frames(path: Path) -> list[np.ndarray]:
+def _read_media_frames(path: Path, target_frames: int = 30) -> list[np.ndarray]:
     if path.suffix.lower() in IMAGE_EXTS:
         img = cv2.imread(str(path))
         return [cv2.cvtColor(img, cv2.COLOR_BGR2RGB)] if img is not None else []
 
     cap = cv2.VideoCapture(str(path))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     frames = []
-    while cap.isOpened():
-        ok, frame = cap.read()
-        if not ok:
-            break
-        frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    if total > target_frames > 0:
+        indices = set(np.linspace(0, total - 1, target_frames, dtype=int).tolist())
+        idx = 0
+        while cap.isOpened():
+            ok, frame = cap.read()
+            if not ok:
+                break
+            if idx in indices:
+                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            idx += 1
+    else:
+        while cap.isOpened():
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     cap.release()
     return frames
 
@@ -51,19 +67,19 @@ def _read_media_frames(path: Path) -> list[np.ndarray]:
 def _process_one_file(item: tuple[str, int]) -> tuple[np.ndarray, int] | None:
     file_path, label_idx = item
     assert _WORKER_EXTRACTOR is not None
-    frames = _read_media_frames(Path(file_path))
+    frames = _read_media_frames(Path(file_path), target_frames=_WORKER_EXTRACTOR.config.sequence_length)
     if not frames:
         return None
     seq = _WORKER_EXTRACTOR.extract_sequence(frames)
     return seq, label_idx
 
 
-def ensure_hand_model(model_path: Path) -> None:
+def ensure_task_model(model_path: Path, url: str) -> None:
     if model_path.exists():
         return
     model_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[INFO] Downloading hand_landmarker.task to {model_path}...")
-    urllib.request.urlretrieve(TASK_MODEL_URL, model_path)
+    print(f"[INFO] Downloading {model_path.name} to {model_path}...")
+    urllib.request.urlretrieve(url, model_path)
 
 
 def main() -> None:
@@ -92,7 +108,9 @@ def main() -> None:
     processed_dir.mkdir(parents=True, exist_ok=True)
 
     feat_cfg = cfg["features"]
-    ensure_hand_model(Path(feat_cfg["hand_model_path"]))
+    ensure_task_model(Path(feat_cfg["hand_model_path"]), HAND_MODEL_URL)
+    if feat_cfg.get("use_pose", True) and "pose_model_path" in feat_cfg:
+        ensure_task_model(Path(feat_cfg["pose_model_path"]), POSE_MODEL_URL)
 
     allowed: set[str] | None = None
     if args.labels_file:
