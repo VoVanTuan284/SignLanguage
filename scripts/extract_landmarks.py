@@ -132,7 +132,12 @@ def main() -> None:
         df = pd.read_csv(csv_path)
         if allowed is not None:
             df = df[df["LABEL"].astype(str).isin(allowed)]
-        video_lookup = {p.name: p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in (VIDEO_EXTS | IMAGE_EXTS)}
+        search_root = (raw_dir / "Dataset") if (raw_dir / "Dataset").exists() else raw_dir
+        video_lookup = {
+            p.name: p
+            for p in search_root.rglob("*")
+            if p.is_file() and p.suffix.lower() in (VIDEO_EXTS | IMAGE_EXTS)
+        }
         unique_labels = sorted(df["LABEL"].astype(str).unique())
         label_map = {lbl: idx for idx, lbl in enumerate(unique_labels)}
         tasks = []
