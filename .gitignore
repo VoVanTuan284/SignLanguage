@@ -23,6 +23,7 @@ Thumbs.db
 
 # File quá nặng vượt/sát giới hạn 100MB của GitHub
 landmarks.npz
+label_map.json
 checkpoints/random_forest_best.pkl
 checkpoints/*.onnx
 checkpoints/*.h5
