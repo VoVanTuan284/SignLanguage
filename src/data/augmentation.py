@@ -19,9 +19,9 @@ class AugmentationConfig:
     """Configuration for landmark-level data augmentation."""
 
     num_augmented_per_sample: int = 5
-    gaussian_jitter_std: float = 0.015
-    rotation_max_deg: float = 15.0
-    speed_factors: tuple[float, ...] = (0.85, 1.0, 1.15)
+    gaussian_jitter_std: float = 0.008
+    rotation_max_deg: float = 8.0
+    speed_factors: tuple[float, ...] = (0.9, 1.0, 1.1)
     seed: int = 42
 
 

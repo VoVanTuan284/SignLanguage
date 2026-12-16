@@ -65,43 +65,40 @@ def build_single_split_with_all_classes(
     use_pose: bool,
     seed: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Keep ALL classes: multi-video classes get unseen val videos; 1-video classes use augmented val.
+    """Train on 100% of original videos (keeping all regional variants) with light augmented val.
 
     Returns:
         X_train_aug, y_train_aug, X_val, y_val, unseen_val_mask
     """
     rng = np.random.default_rng(seed + 999)
+    val_aug_cfg = AugmentationConfig(
+        num_augmented_per_sample=1,
+        gaussian_jitter_std=0.005,
+        rotation_max_deg=5.0,
+        speed_factors=(0.95, 1.0, 1.05),
+        seed=seed + 999,
+    )
     tr_X_parts, tr_y_parts = [], []
     va_X_parts, va_y_parts, unseen_flags = [], [], []
 
     for cls_id in np.unique(y):
         idx = np.where(y == cls_id)[0]
-        if len(idx) >= 2:
-            # Hold out 1 unseen original video for validation
-            val_idx = idx[-1:]
-            train_idx = idx[:-1]
-            X_tr_c, y_tr_c = augment_training_fold(
-                X[train_idx], y[train_idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
-            )
-            tr_X_parts.append(X_tr_c)
-            tr_y_parts.append(y_tr_c)
-            va_X_parts.append(X[val_idx])
-            va_y_parts.append(y[val_idx])
-            unseen_flags.extend([True] * len(val_idx))
-        else:
-            # 1-video class: original + augmented copies for train; 2 independent augmented copies for val
-            X_tr_c, y_tr_c = augment_training_fold(
-                X[idx], y[idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
-            )
-            tr_X_parts.append(X_tr_c)
-            tr_y_parts.append(y_tr_c)
-            val_augs = np.stack(
-                [augment_sequence(X[idx[0]], rng, aug_cfg, include_geometric=include_geom, use_pose=use_pose) for _ in range(2)],
-                axis=0,
-            )
-            va_X_parts.append(val_augs)
-            va_y_parts.append(np.full(2, cls_id, dtype=np.int64))
-            unseen_flags.extend([False, False])
+        X_tr_c, y_tr_c = augment_training_fold(
+            X[idx], y[idx], config=aug_cfg, include_geometric=include_geom, use_pose=use_pose
+        )
+        tr_X_parts.append(X_tr_c)
+        tr_y_parts.append(y_tr_c)
+
+        val_augs = np.stack(
+            [
+                augment_sequence(X[i], rng, val_aug_cfg, include_geometric=include_geom, use_pose=use_pose)
+                for i in idx
+            ],
+            axis=0,
+        )
+        va_X_parts.append(val_augs)
+        va_y_parts.append(np.full(len(idx), cls_id, dtype=np.int64))
+        unseen_flags.extend([False] * len(idx))
 
     return (
         np.concatenate(tr_X_parts, axis=0),
@@ -223,9 +220,9 @@ def main() -> None:
     aug_raw = base_cfg.get("augmentation", {})
     aug_cfg = AugmentationConfig(
         num_augmented_per_sample=int(aug_raw.get("num_augmented_per_sample", 5)),
-        gaussian_jitter_std=float(aug_raw.get("gaussian_jitter_std", 0.015)),
-        rotation_max_deg=float(aug_raw.get("rotation_max_deg", 15.0)),
-        speed_factors=tuple(aug_raw.get("speed_factors", [0.85, 1.0, 1.15])),
+        gaussian_jitter_std=float(aug_raw.get("gaussian_jitter_std", 0.008)),
+        rotation_max_deg=float(aug_raw.get("rotation_max_deg", 8.0)),
+        speed_factors=tuple(aug_raw.get("speed_factors", [0.9, 1.0, 1.1])),
         seed=seed,
     )
     include_geom = bool(base_cfg["features"].get("include_geometric_features", True))
@@ -234,7 +231,7 @@ def main() -> None:
     model_cfg = exp_cfg["model"]
     family = model_cfg["family"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    mode = f"{n_splits}-Fold CV" if use_kfold else "All-Classes Augmented Holdout"
+    mode = f"{n_splits}-Fold CV" if use_kfold else "All-Videos Full-Data + Augmented Val"
     print(f"[INFO] Training family='{family}' | classes={num_classes} | device='{device}' | mode='{mode}'")
 
     if use_kfold:

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Camera, FlipHorizontal2, Hand, RefreshCw, Sliders, Video, VideoOff } from "lucide-react";
-import { predictFrameBatch, predictMedia } from "../api";
+import { AlertTriangle, FlipHorizontal2, Hand, Play, RefreshCw, Sliders, Square, Video, VideoOff } from "lucide-react";
+import { fetchPreviewLandmarks, predictFrameBatch } from "../api";
 import type { PredictionResponse, PreviewLandmarks } from "../types";
 
 interface WebcamStudioProps {
@@ -13,7 +13,7 @@ interface WebcamStudioProps {
 
 const WINDOW_SIZE = 30;
 const STEP_SIZE = 10;
-const MIN_HAND_FRAME_RATIO = 0.35; // Require hands visible in >= 35% of window frames
+const MIN_HAND_FRAME_RATIO = 0.35;
 
 const POSE_EDGES: [number, number][] = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
@@ -41,9 +41,8 @@ function drawSkeletonOverlay(
   const mapX = (x: number) => (mirror ? (1 - x) * canvas.width : x * canvas.width);
   const mapY = (y: number) => y * canvas.height;
 
-  // Draw Upper-Body Pose
   if (landmarks.pose.length > 0) {
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
     ctx.lineWidth = 2.5;
     for (const [a, b] of POSE_EDGES) {
       const pa = landmarks.pose[a];
@@ -62,7 +61,6 @@ function drawSkeletonOverlay(
     }
   }
 
-  // Draw Hands
   for (const hand of landmarks.hands) {
     ctx.strokeStyle = "rgba(16, 185, 129, 0.95)";
     ctx.lineWidth = 2.5;
@@ -78,7 +76,7 @@ function drawSkeletonOverlay(
     ctx.fillStyle = "#34D399";
     for (const pt of hand) {
       ctx.beginPath();
-      ctx.arc(mapX(pt[0]), mapY(pt[1]), 3.5, 0, Math.PI * 2);
+      ctx.arc(mapX(pt[0]), mapY(pt[1]), 4, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -96,12 +94,13 @@ export function WebcamStudio({
   const streamRef = useRef<MediaStream | null>(null);
   const bufferRef = useRef<Blob[]>([]);
   const framesSinceInferRef = useRef(0);
-  const inFlightRef = useRef(false);
+  const inFlightPredictRef = useRef(false);
+  const inFlightPreviewRef = useRef(false);
 
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [autoDetect, setAutoDetect] = useState(true);
+  const [isRecognizing, setIsRecognizing] = useState(false);
   const [mirror, setMirror] = useState(true);
   const [showSkeleton, setShowSkeleton] = useState(true);
   const [minConfidence, setMinConfidence] = useState(0.15);
@@ -115,6 +114,8 @@ export function WebcamStudio({
     bufferRef.current = [];
     framesSinceInferRef.current = 0;
     setBufferCount(0);
+    setIsRecognizing(false);
+    onLoadingChange(false);
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -125,7 +126,7 @@ export function WebcamStudio({
     drawSkeletonOverlay(overlayRef.current, null, mirror);
     setIsStreaming(false);
     setStatusMessage({ kind: "idle", text: "Camera đã tắt" });
-  }, [mirror]);
+  }, [mirror, onLoadingChange]);
 
   const refreshDevices = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -159,7 +160,10 @@ export function WebcamStudio({
           await videoRef.current.play();
         }
         setIsStreaming(true);
-        setStatusMessage({ kind: "warn", text: `Đang nạp cửa sổ trượt (0/${WINDOW_SIZE})...` });
+        setStatusMessage({
+          kind: "idle",
+          text: "Camera sẵn sàng — Nhấn 'Bắt đầu nhận diện' để phân tích liên tục",
+        });
         await refreshDevices();
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -169,6 +173,26 @@ export function WebcamStudio({
     [onError, refreshDevices, stopStream]
   );
 
+  const toggleRecognition = useCallback(() => {
+    if (!isStreaming) return;
+    bufferRef.current = [];
+    framesSinceInferRef.current = 0;
+    setBufferCount(0);
+    onError(null);
+    setIsRecognizing((prev) => {
+      const next = !prev;
+      if (next) {
+        setStatusMessage({ kind: "warn", text: `Đang nạp cửa sổ trượt (0/${WINDOW_SIZE})...` });
+      } else {
+        onLoadingChange(false);
+        setStatusMessage({
+          kind: "idle",
+          text: "Đã tạm dừng — Nhấn 'Bắt đầu nhận diện' để phân tích liên tục",
+        });
+      }
+      return next;
+    });
+  }, [isStreaming, onError, onLoadingChange]);
   useEffect(() => {
     startStream();
     return () => stopStream();
@@ -176,19 +200,13 @@ export function WebcamStudio({
 
   const evaluateResponse = useCallback(
     (res: PredictionResponse) => {
-      if (showSkeleton) {
-        drawSkeletonOverlay(overlayRef.current, res.preview_landmarks, mirror);
-      } else {
-        drawSkeletonOverlay(overlayRef.current, null, mirror);
-      }
-
       const handRatio = res.hand_frame_ratio ?? (res.hands_detected ? 1 : 0);
       const hasEnoughLandmarks = res.hands_detected && handRatio >= MIN_HAND_FRAME_RATIO;
 
       if (!hasEnoughLandmarks) {
         setStatusMessage({
           kind: "warn",
-          text: `Không đủ điểm khớp bàn tay (${Math.round(handRatio * 100)}% khung hình < ${Math.round(
+          text: `Không đủ điểm khớp bàn tay (${Math.round(handRatio * 100)}% < ${Math.round(
             MIN_HAND_FRAME_RATIO * 100
           )}%) — Hãy đưa tay rõ vào khung hình`,
         });
@@ -200,7 +218,7 @@ export function WebcamStudio({
           kind: "warn",
           text: `Độ tin cậy thấp (${(res.confidence * 100).toFixed(1)}% < ngưỡng ${Math.round(
             minConfidence * 100
-          )}%) — Hãy thực hiện rõ động tác hơn`,
+          )}%) — Hãy làm rõ động tác hơn`,
         });
         return;
       }
@@ -213,46 +231,19 @@ export function WebcamStudio({
       });
       onResult(res);
     },
-    [minConfidence, mirror, onResult, showSkeleton]
+    [minConfidence, onResult]
   );
 
-  const captureSingleFrameAndPredict = useCallback(async () => {
-    const video = videoRef.current;
-    if (!video || !apiOnline || video.videoWidth === 0) return;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 320;
-    canvas.height = 240;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.8)
-    );
-    if (!blob) return;
-
-    onLoadingChange(true);
-    try {
-      const res = await predictMedia(modelName, blob, "webcam_frame.jpg", 5);
-      evaluateResponse(res);
-      onError(null);
-    } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
-    } finally {
-      onLoadingChange(false);
-    }
-  }, [apiOnline, evaluateResponse, modelName, onError, onLoadingChange]);
-
-  // Sliding Window capture + async inference loop (~12 FPS capture, infer every STEP_SIZE frames)
+  // Continuous live skeleton preview loop (~5 FPS) + Sliding Window inference loop
   useEffect(() => {
-    if (!isStreaming || !autoDetect || !apiOnline) return;
+    if (!isStreaming || !apiOnline) return;
 
     const captureCanvas = document.createElement("canvas");
     captureCanvas.width = 320;
     captureCanvas.height = 240;
     const ctx = captureCanvas.getContext("2d");
 
+    let tickCount = 0;
     const intervalId = window.setInterval(async () => {
       const video = videoRef.current;
       if (!video || !ctx || video.videoWidth === 0) return;
@@ -262,6 +253,26 @@ export function WebcamStudio({
         captureCanvas.toBlob(resolve, "image/jpeg", 0.75)
       );
       if (!blob) return;
+
+      tickCount += 1;
+
+      // 1) Continuous live skeleton overlay every ~250ms (every 3 ticks)
+      if (showSkeleton) {
+        if (tickCount % 3 === 0 && !inFlightPreviewRef.current) {
+          inFlightPreviewRef.current = true;
+          fetchPreviewLandmarks(blob)
+            .then((lms) => drawSkeletonOverlay(overlayRef.current, lms, mirror))
+            .catch(() => {})
+            .finally(() => {
+              inFlightPreviewRef.current = false;
+            });
+        }
+      } else {
+        drawSkeletonOverlay(overlayRef.current, null, mirror);
+      }
+
+      // 2) Continuous Sliding Window buffer (30 frames, infer every 10 frames)
+      if (!isRecognizing) return;
 
       const buf = bufferRef.current;
       buf.push(blob);
@@ -277,9 +288,9 @@ export function WebcamStudio({
         return;
       }
 
-      if (framesSinceInferRef.current >= STEP_SIZE && !inFlightRef.current) {
+      if (framesSinceInferRef.current >= STEP_SIZE && !inFlightPredictRef.current) {
         framesSinceInferRef.current = 0;
-        inFlightRef.current = true;
+        inFlightPredictRef.current = true;
         onLoadingChange(true);
         const windowSnapshot = [...buf];
         try {
@@ -289,14 +300,14 @@ export function WebcamStudio({
         } catch (err) {
           onError(err instanceof Error ? err.message : String(err));
         } finally {
-          inFlightRef.current = false;
+          inFlightPredictRef.current = false;
           onLoadingChange(false);
         }
       }
     }, 85);
 
     return () => window.clearInterval(intervalId);
-  }, [apiOnline, autoDetect, evaluateResponse, isStreaming, modelName, onError, onLoadingChange]);
+  }, [apiOnline, evaluateResponse, isRecognizing, isStreaming, mirror, modelName, onError, onLoadingChange, showSkeleton]);
 
   return (
     <div className="space-y-4">
@@ -347,6 +358,20 @@ export function WebcamStudio({
 
         <button
           type="button"
+          onClick={toggleRecognition}
+          disabled={!isStreaming || !apiOnline}
+          className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            isRecognizing
+              ? "bg-amber-500 text-slate-950 hover:bg-amber-600"
+              : "bg-emerald-600 text-white hover:bg-emerald-700"
+          }`}
+        >
+          {isRecognizing ? <Square className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+          {isRecognizing ? "Dừng nhận diện" : "Bắt đầu nhận diện"}
+        </button>
+
+        <button
+          type="button"
           onClick={() => (isStreaming ? stopStream() : startStream(selectedDeviceId))}
           className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             isStreaming
@@ -359,20 +384,20 @@ export function WebcamStudio({
         </button>
       </div>
 
-      {/* Live Video Preview + Skeleton Canvas Overlay */}
+      {/* Live Video Preview + Synchronized 4:3 Skeleton Canvas */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-800">
         <video
           ref={videoRef}
           playsInline
           muted
-          className={`aspect-video w-full object-cover transition-transform duration-200 ${
+          className={`aspect-[4/3] w-full object-fill transition-transform duration-200 ${
             mirror ? "-scale-x-100" : ""
           }`}
         />
         <canvas
           ref={overlayRef}
           width={640}
-          height={360}
+          height={480}
           className="pointer-events-none absolute inset-0 h-full w-full"
         />
 
@@ -394,48 +419,29 @@ export function WebcamStudio({
             <span>{statusMessage.text}</span>
           </span>
 
-          {isStreaming && autoDetect && (
+          {isStreaming && (
             <span className="rounded-full bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-cyan-300 backdrop-blur-md">
-              Window: {bufferCount}/{WINDOW_SIZE}
+              {isRecognizing ? `Sliding Window: ${bufferCount}/${WINDOW_SIZE}` : "Chế độ chờ"}
             </span>
           )}
         </div>
       </div>
 
-      {/* Controls: Sliding Window, Skeleton Overlay, Confidence Threshold */}
+      {/* Controls: Skeleton Overlay Toggle + Confidence Threshold */}
       <div className="space-y-3 rounded-xl bg-slate-100/80 p-4 dark:bg-slate-800/60">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                checked={autoDetect}
-                onChange={(e) => setAutoDetect(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span>Sliding Window (30 frames)</span>
-            </label>
-
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                checked={showSkeleton}
-                onChange={(e) => setShowSkeleton(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-              />
-              <span>Hiện khung xương</span>
-            </label>
-          </div>
-
-          <button
-            type="button"
-            disabled={!isStreaming || !apiOnline}
-            onClick={captureSingleFrameAndPredict}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Camera className="h-4 w-4" />
-            Chụp & Nhận diện ngay
-          </button>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={showSkeleton}
+              onChange={(e) => setShowSkeleton(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            <span>Hiển thị khung xương liên tục (mặc định bật)</span>
+          </label>
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            Nhận diện tự động mỗi {STEP_SIZE} frames
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">

@@ -5,9 +5,11 @@ from pathlib import Path
 import threading
 import time
 from typing import Any
+import warnings
 
 import joblib
 import numpy as np
+from sklearn.exceptions import InconsistentVersionWarning
 import torch
 import yaml
 
@@ -75,10 +77,12 @@ class SignLanguagePredictor:
             self.num_classes = max(self.idx_to_label.keys(), default=-1) + 1
 
         # Load lightweight classical ML models eagerly; keep random_forest lazy due to ~980MB size
-        for name in ("svm", "mlp"):
-            pkl_path = self.checkpoints_dir / f"{name}_best.pkl"
-            if pkl_path.exists():
-                self.models[name] = joblib.load(pkl_path)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", InconsistentVersionWarning)
+            for name in ("svm", "mlp"):
+                pkl_path = self.checkpoints_dir / f"{name}_best.pkl"
+                if pkl_path.exists():
+                    self.models[name] = joblib.load(pkl_path)
 
         if self.num_classes > 0:
             bilstm_path = self.checkpoints_dir / "bilstm_best.pt"
@@ -188,6 +192,12 @@ class SignLanguagePredictor:
         result["hand_frame_ratio"] = raw_hand_ratio
         result["preview_landmarks"] = preview_landmarks
         return result
+
+    def extract_preview_landmarks(self, rgb_frame: np.ndarray) -> dict[str, list]:
+        """Extract 2D pose and hand coordinates from a single frame for live skeleton overlay."""
+        with self._extractor_lock:
+            _, preview = self.extractor.extract_frame(rgb_frame, return_raw=True)
+        return preview
 
     def close(self) -> None:
         self.extractor.close()

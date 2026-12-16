@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 import numpy as np
 
 from api.routers.health import get_predictor
-from api.schemas import PredictionResponse
+from api.schemas import PredictionResponse, PreviewLandmarks
 from src.features.extractor import read_video_frames
 
 router = APIRouter()
@@ -98,3 +98,18 @@ def predict_frame_batch(
 
     result = predictor.predict_from_frames(model_name=model_name, rgb_frames=frames, top_k=top_k)
     return PredictionResponse(**result)
+
+
+@router.post("/landmarks_preview", response_model=PreviewLandmarks)
+def preview_landmarks_endpoint(
+    request: Request,
+    file: UploadFile = File(...),
+) -> PreviewLandmarks:
+    """Fast single-frame landmark extraction for continuous webcam skeleton overlay."""
+    arr = np.frombuffer(file.file.read(), dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
+        raise HTTPException(status_code=400, detail="Could not decode frame.")
+    predictor = get_predictor(request)
+    preview = predictor.extract_preview_landmarks(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    return PreviewLandmarks(**preview)

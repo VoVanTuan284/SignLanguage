@@ -20,6 +20,7 @@ import {
 import { fetchHealth } from "./api";
 import { BenchmarkPage } from "./components/BenchmarkPage";
 import { CountUp } from "./components/CountUp";
+import { ScrollReveal } from "./components/ScrollReveal";
 import { StudioPage } from "./components/StudioPage";
 
 const NAV_SECTIONS = [
@@ -228,45 +229,50 @@ export function App() {
               </button>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/20 pt-6 sm:grid-cols-4">
-              <div>
-                <div className="font-mono text-2xl font-bold sm:text-3xl">
-                  <CountUp value={3315} decimals={0} />
+            <ScrollReveal>
+              {(replayKey) => (
+                <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/20 pt-6 sm:grid-cols-4">
+                  <div>
+                    <div className="font-mono text-2xl font-bold sm:text-3xl">
+                      <CountUp value={3315} decimals={0} triggerKey={replayKey} />
+                    </div>
+                    <div className="text-xs text-blue-100">Nhãn từ vựng VSL</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-2xl font-bold sm:text-3xl">
+                      <CountUp value={4362} decimals={0} triggerKey={replayKey} />
+                    </div>
+                    <div className="text-xs text-blue-100">Video gốc 1280×720</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-2xl font-bold sm:text-3xl">
+                      <CountUp value={249} decimals={0} triggerKey={replayKey} />
+                    </div>
+                    <div className="text-xs text-blue-100">Chiều đặc trưng / frame</div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-2xl font-bold sm:text-3xl">
+                      <CountUp value={5} decimals={0} triggerKey={replayKey} />
+                    </div>
+                    <div className="text-xs text-blue-100">Kiến trúc đối chiếu</div>
+                  </div>
                 </div>
-                <div className="text-xs text-blue-100">Nhãn từ vựng VSL</div>
-              </div>
-              <div>
-                <div className="font-mono text-2xl font-bold sm:text-3xl">
-                  <CountUp value={4362} decimals={0} />
-                </div>
-                <div className="text-xs text-blue-100">Video gốc 1280×720</div>
-              </div>
-              <div>
-                <div className="font-mono text-2xl font-bold sm:text-3xl">
-                  <CountUp value={249} decimals={0} />
-                </div>
-                <div className="text-xs text-blue-100">Chiều đặc trưng / frame</div>
-              </div>
-              <div>
-                <div className="font-mono text-2xl font-bold sm:text-3xl">
-                  <CountUp value={5} decimals={0} />
-                </div>
-                <div className="text-xs text-blue-100">Kiến trúc đối chiếu</div>
-              </div>
-            </div>
+              )}
+            </ScrollReveal>
           </div>
         </section>
 
         {/* 2. NGUỒN DỮ LIỆU SỬ DỤNG */}
         <section id="dataset" className="scroll-mt-24 space-y-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
-              <Database className="h-4 w-4" /> 02 · Nguồn dữ liệu
+          <ScrollReveal>
+            <div>
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                <Database className="h-4 w-4" /> 02 · Nguồn dữ liệu
+              </div>
+              <h2 className="mt-1 text-2xl font-bold">Bộ dữ liệu VSL & Thách thức Ít mẫu</h2>
             </div>
-            <h2 className="mt-1 text-2xl font-bold">Bộ dữ liệu VSL & Thách thức Ít mẫu</h2>
-          </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
             <div className="glass-card p-5">
               <h3 className="text-base font-bold text-blue-700 dark:text-cyan-400">
                 VSL - Vietnamese Sign Languages
@@ -300,18 +306,20 @@ export function App() {
               </p>
             </div>
           </div>
+          </ScrollReveal>
         </section>
 
         {/* 3. CÁCH THỨC TRÍCH XUẤT MẪU */}
         <section id="extraction" className="scroll-mt-24 space-y-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
-              <ScanFace className="h-4 w-4" /> 03 · Cách thức trích xuất mẫu
+          <ScrollReveal>
+            <div>
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                <ScanFace className="h-4 w-4" /> 03 · Cách thức trích xuất mẫu
+              </div>
+              <h2 className="mt-1 text-2xl font-bold">Biểu diễn Khung xương Bất biến 249 Chiều</h2>
             </div>
-            <h2 className="mt-1 text-2xl font-bold">Biểu diễn Khung xương Bất biến 249 Chiều</h2>
-          </div>
 
-          <div className="glass-card p-6">
+            <div className="glass-card mt-5 p-6">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               <div className="rounded-2xl border border-blue-200/80 bg-blue-50/60 p-5 dark:border-blue-900 dark:bg-blue-950/35">
                 <div className="font-mono text-xs font-bold text-blue-700 dark:text-cyan-400">
@@ -347,6 +355,7 @@ export function App() {
               </div>
             </div>
           </div>
+          </ScrollReveal>
         </section>
 
         {/* 4. KIẾN TRÚC CÁC MÔ HÌNH SỬ DỤNG & BENCHMARK */}

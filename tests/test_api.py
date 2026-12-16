@@ -119,3 +119,18 @@ def test_predict_frames_batch_endpoint() -> None:
         assert "hand_frame_ratio" in body
         assert "preview_landmarks" in body
         assert len(body["top_k"]) == 5
+
+
+def test_landmarks_preview_endpoint() -> None:
+    with TestClient(app) as client:
+        blank_img = np.zeros((120, 160, 3), dtype=np.uint8)
+        ok, encoded = cv2.imencode(".jpg", blank_img)
+        assert ok
+
+        response = client.post(
+            "/api/v1/landmarks_preview",
+            files={"file": ("frame.jpg", encoded.tobytes(), "image/jpeg")},
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert "pose" in body and "hands" in body

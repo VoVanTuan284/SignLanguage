@@ -22,12 +22,12 @@ features:
   include_geometric_features: true
 
 augmentation:
-  # Chỉ áp dụng lên tập train để tránh Data Leakage
+  # Chỉ áp dụng lên tập train để tránh Data Leakage (mức nhẹ để bảo toàn hình dạng ngón tay & hướng ký hiệu)
   enabled: true
   num_augmented_per_sample: 5
-  gaussian_jitter_std: 0.015
-  rotation_max_deg: 15.0
-  speed_factors: [0.85, 1.0, 1.15]
+  gaussian_jitter_std: 0.008
+  rotation_max_deg: 8.0
+  speed_factors: [0.9, 1.0, 1.1]
 
 evaluation:
   strategy: "all_classes_holdout"

@@ -1,6 +1,11 @@
 """FastAPI application entry point with predictor lifespan management."""
 
 from contextlib import asynccontextmanager
+import os
+
+os.environ.setdefault("GLOG_minloglevel", "2")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 

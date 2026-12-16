@@ -1,4 +1,4 @@
-import type { HealthResponse, PredictionResponse, ReportsPayload } from "./types";
+import type { HealthResponse, PredictionResponse, PreviewLandmarks, ReportsPayload } from "./types";
 
 const API_BASE = "/api/v1";
 
@@ -59,6 +59,19 @@ export async function predictFrameBatch(
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(errText || `Batch prediction failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function fetchPreviewLandmarks(frame: Blob): Promise<PreviewLandmarks> {
+  const formData = new FormData();
+  formData.append("file", frame, "preview.jpg");
+  const res = await fetch(`${API_BASE}/landmarks_preview`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    throw new Error(`Preview failed (${res.status})`);
   }
   return res.json();
 }
