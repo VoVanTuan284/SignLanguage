@@ -1,0 +1,249 @@
+{
+  "model": "mlp",
+  "total_errors": 168,
+  "unseen_errors": 165,
+  "top_confused_pairs": [
+    {
+      "pair": "găng tay -> bao tay (dùng cho trẻ sơ sinh)",
+      "count": 2
+    },
+    {
+      "pair": "23 -> 12",
+      "count": 1
+    },
+    {
+      "pair": "33 -> xanh xao",
+      "count": 1
+    },
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> thói quen",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> đẹp không? (người)",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> đầy đủ",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> yếu tố",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> thành lập",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> anh dũng",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> mở màn",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> chia",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> hoàng đế",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> chồi non",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> nhiệt kế",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> bài thơ",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> người nước ngoài",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> tạo thành",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> yêu nước Việt Nam",
+      "count": 1
+    },
+    {
+      "pair": "cháu họ -> phản bội",
+      "count": 1
+    },
+    {
+      "pair": "cháu ngoại -> cháu nội",
+      "count": 1
+    },
+    {
+      "pair": "cháu nội -> mua vé",
+      "count": 1
+    },
+    {
+      "pair": "cháu trai -> cháu gái",
+      "count": 1
+    },
+    {
+      "pair": "châm cứu -> cô giáo",
+      "count": 1
+    },
+    {
+      "pair": "chính phủ -> héc-ta (ha)",
+      "count": 1
+    },
+    {
+      "pair": "chùa -> lễ Halloween 31/10",
+      "count": 1
+    },
+    {
+      "pair": "chúc tết -> xăng-ti-mét (cm)",
+      "count": 1
+    },
+    {
+      "pair": "chăm sóc sức khỏe -> bộ truyện",
+      "count": 1
+    },
+    {
+      "pair": "chăn nuôi -> nghệ thuật",
+      "count": 1
+    },
+    {
+      "pair": "chảo -> trung thành",
+      "count": 1
+    },
+    {
+      "pair": "chị chồng -> cột điện",
+      "count": 1
+    }
+  ],
+  "top_unseen_confused_pairs": [
+    {
+      "pair": "23 -> 12",
+      "count": 1
+    },
+    {
+      "pair": "33 -> xanh xao",
+      "count": 1
+    },
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> thói quen",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> đẹp không? (người)",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> đầy đủ",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> yếu tố",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> thành lập",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> anh dũng",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> mở màn",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> chia",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> hoàng đế",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> chồi non",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> nhiệt kế",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> bài thơ",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> người nước ngoài",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> tạo thành",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> yêu nước Việt Nam",
+      "count": 1
+    },
+    {
+      "pair": "cháu họ -> phản bội",
+      "count": 1
+    },
+    {
+      "pair": "cháu ngoại -> cháu nội",
+      "count": 1
+    },
+    {
+      "pair": "cháu nội -> mua vé",
+      "count": 1
+    },
+    {
+      "pair": "cháu trai -> cháu gái",
+      "count": 1
+    },
+    {
+      "pair": "châm cứu -> cô giáo",
+      "count": 1
+    },
+    {
+      "pair": "chính phủ -> héc-ta (ha)",
+      "count": 1
+    },
+    {
+      "pair": "chùa -> lễ Halloween 31/10",
+      "count": 1
+    },
+    {
+      "pair": "chúc tết -> xăng-ti-mét (cm)",
+      "count": 1
+    },
+    {
+      "pair": "chăm sóc sức khỏe -> bộ truyện",
+      "count": 1
+    },
+    {
+      "pair": "chăn nuôi -> nghệ thuật",
+      "count": 1
+    },
+    {
+      "pair": "chảo -> trung thành",
+      "count": 1
+    },
+    {
+      "pair": "chị chồng -> cột điện",
+      "count": 1
+    },
+    {
+      "pair": "con bê -> quả bưởi",
+      "count": 1
+    }
+  ]
+}

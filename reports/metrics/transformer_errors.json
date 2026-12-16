@@ -1,0 +1,249 @@
+{
+  "model": "transformer",
+  "total_errors": 151,
+  "unseen_errors": 151,
+  "top_confused_pairs": [
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> ý thức",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> tính nhẩm",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> vắt cam",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> yếu tố",
+      "count": 1
+    },
+    {
+      "pair": "Tết hàn thực -> phức tạp",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> Tết Dương",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> anh dũng",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> chăn (cái chăn)",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> giấy",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> hoàng đế",
+      "count": 1
+    },
+    {
+      "pair": "bìa vở -> đổi",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> cây thân gỗ",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> bảng nhân",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> xây",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> ân hận",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> nhập ngũ",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> vác",
+      "count": 1
+    },
+    {
+      "pair": "cháu ngoại -> cháu nội",
+      "count": 1
+    },
+    {
+      "pair": "cháu nội -> kẻ cắp",
+      "count": 1
+    },
+    {
+      "pair": "cháu trai -> cháu gái",
+      "count": 1
+    },
+    {
+      "pair": "châm cứu -> cô giáo",
+      "count": 1
+    },
+    {
+      "pair": "chính phủ -> tìm hiểu",
+      "count": 1
+    },
+    {
+      "pair": "chùa -> xung quanh nhà",
+      "count": 1
+    },
+    {
+      "pair": "chúc tết -> nhập ngũ",
+      "count": 1
+    },
+    {
+      "pair": "chăm sóc sức khỏe -> tái phát",
+      "count": 1
+    },
+    {
+      "pair": "chăn nuôi -> thế nào?",
+      "count": 1
+    },
+    {
+      "pair": "chảo -> xe đạp",
+      "count": 1
+    },
+    {
+      "pair": "con bê -> lên ngôi",
+      "count": 1
+    },
+    {
+      "pair": "con lợn (con heo) -> hối hận",
+      "count": 1
+    },
+    {
+      "pair": "con nuôi -> móng chân",
+      "count": 1
+    }
+  ],
+  "top_unseen_confused_pairs": [
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> ý thức",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> tính nhẩm",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> vắt cam",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> yếu tố",
+      "count": 1
+    },
+    {
+      "pair": "Tết hàn thực -> phức tạp",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> Tết Dương",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> anh dũng",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> chăn (cái chăn)",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> giấy",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> hoàng đế",
+      "count": 1
+    },
+    {
+      "pair": "bìa vở -> đổi",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> cây thân gỗ",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> bảng nhân",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> xây",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> ân hận",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> nhập ngũ",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> vác",
+      "count": 1
+    },
+    {
+      "pair": "cháu ngoại -> cháu nội",
+      "count": 1
+    },
+    {
+      "pair": "cháu nội -> kẻ cắp",
+      "count": 1
+    },
+    {
+      "pair": "cháu trai -> cháu gái",
+      "count": 1
+    },
+    {
+      "pair": "châm cứu -> cô giáo",
+      "count": 1
+    },
+    {
+      "pair": "chính phủ -> tìm hiểu",
+      "count": 1
+    },
+    {
+      "pair": "chùa -> xung quanh nhà",
+      "count": 1
+    },
+    {
+      "pair": "chúc tết -> nhập ngũ",
+      "count": 1
+    },
+    {
+      "pair": "chăm sóc sức khỏe -> tái phát",
+      "count": 1
+    },
+    {
+      "pair": "chăn nuôi -> thế nào?",
+      "count": 1
+    },
+    {
+      "pair": "chảo -> xe đạp",
+      "count": 1
+    },
+    {
+      "pair": "con bê -> lên ngôi",
+      "count": 1
+    },
+    {
+      "pair": "con lợn (con heo) -> hối hận",
+      "count": 1
+    },
+    {
+      "pair": "con nuôi -> móng chân",
+      "count": 1
+    }
+  ]
+}

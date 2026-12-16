@@ -2,11 +2,14 @@
   "model": "mlp",
   "family": "classical_ml",
   "num_classes": 3315,
-  "evaluation_mode": "Balanced Local Retrain",
+  "evaluation_mode": "All-Classes Augmented Holdout",
   "accuracy": 0.9723684210526315,
-  "unseen_video_accuracy": 0.7036363636363636,
-  "f1_macro": 0.9394369029663148,
-  "precision_macro": 0.9333333333333333,
-  "recall_macro": 0.9500754147812971,
-  "inference_latency_ms": 0.020164342104659515
+  "top5_accuracy": 0.9759868421052632,
+  "unseen_video_accuracy": 0.7,
+  "unseen_top5_accuracy": 0.7345454545454545,
+  "f1_macro": 0.9389140271493213,
+  "precision_macro": 0.9328808446455505,
+  "recall_macro": 0.9497737556561086,
+  "inference_latency_ms": 0.031172629769739644,
+  "train_time_sec": 119.08
 }

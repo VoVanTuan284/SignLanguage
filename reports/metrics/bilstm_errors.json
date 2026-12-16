@@ -1,0 +1,249 @@
+{
+  "model": "bilstm",
+  "total_errors": 215,
+  "unseen_errors": 215,
+  "top_confused_pairs": [
+    {
+      "pair": "1 000 000 (một triệu) -> 1 000 000 000 (một tỉ)",
+      "count": 1
+    },
+    {
+      "pair": "10 000 (mười nghìn) -> rụng tóc (đt)",
+      "count": 1
+    },
+    {
+      "pair": "23 -> 90",
+      "count": 1
+    },
+    {
+      "pair": "5000 (năm nghìn) -> nghi ngờ",
+      "count": 1
+    },
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> bình thường",
+      "count": 1
+    },
+    {
+      "pair": "Mã Lai (nước Ma-lai-xi-a) -> xem",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> hoạt động",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> đầy đủ",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> cầu thang",
+      "count": 1
+    },
+    {
+      "pair": "Tết hàn thực -> sáng chói",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> ngày Giải phóng miền Nam 30/4",
+      "count": 1
+    },
+    {
+      "pair": "ai -> bật lửa",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> khuy",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> xe đạp",
+      "count": 1
+    },
+    {
+      "pair": "buổi trưa -> chép bài",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> thông báo",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> trăng",
+      "count": 1
+    },
+    {
+      "pair": "bìa vở -> áo phao",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> che chở",
+      "count": 1
+    },
+    {
+      "pair": "bút màu -> bút",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> gánh",
+      "count": 1
+    },
+    {
+      "pair": "bảng nhân -> đèn xanh",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> bảng nhân",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> nghe",
+      "count": 1
+    },
+    {
+      "pair": "bắt đền -> lỗi lầm",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> thuyết phục",
+      "count": 1
+    },
+    {
+      "pair": "chia -> nhận xét",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> nghĩa bóng",
+      "count": 1
+    },
+    {
+      "pair": "chiếu -> dân tộc Khơ me",
+      "count": 1
+    },
+    {
+      "pair": "cháu họ -> ngữ pháp",
+      "count": 1
+    }
+  ],
+  "top_unseen_confused_pairs": [
+    {
+      "pair": "1 000 000 (một triệu) -> 1 000 000 000 (một tỉ)",
+      "count": 1
+    },
+    {
+      "pair": "10 000 (mười nghìn) -> rụng tóc (đt)",
+      "count": 1
+    },
+    {
+      "pair": "23 -> 90",
+      "count": 1
+    },
+    {
+      "pair": "5000 (năm nghìn) -> nghi ngờ",
+      "count": 1
+    },
+    {
+      "pair": "Liên Bang Nga (nước Nga) -> bình thường",
+      "count": 1
+    },
+    {
+      "pair": "Mã Lai (nước Ma-lai-xi-a) -> xem",
+      "count": 1
+    },
+    {
+      "pair": "Thừa Thiên – Huế -> hoạt động",
+      "count": 1
+    },
+    {
+      "pair": "Trung Quốc (nước Trung Quốc) -> đầy đủ",
+      "count": 1
+    },
+    {
+      "pair": "Tết Dương -> cầu thang",
+      "count": 1
+    },
+    {
+      "pair": "Tết hàn thực -> sáng chói",
+      "count": 1
+    },
+    {
+      "pair": "Tết Âm -> ngày Giải phóng miền Nam 30/4",
+      "count": 1
+    },
+    {
+      "pair": "ai -> bật lửa",
+      "count": 1
+    },
+    {
+      "pair": "anh em -> khuy",
+      "count": 1
+    },
+    {
+      "pair": "buông màn -> xe đạp",
+      "count": 1
+    },
+    {
+      "pair": "buổi trưa -> chép bài",
+      "count": 1
+    },
+    {
+      "pair": "bánh cuốn -> thông báo",
+      "count": 1
+    },
+    {
+      "pair": "bên cạnh -> trăng",
+      "count": 1
+    },
+    {
+      "pair": "bìa vở -> áo phao",
+      "count": 1
+    },
+    {
+      "pair": "bón phân -> che chở",
+      "count": 1
+    },
+    {
+      "pair": "bút màu -> bút",
+      "count": 1
+    },
+    {
+      "pair": "bảng cộng -> gánh",
+      "count": 1
+    },
+    {
+      "pair": "bảng nhân -> đèn xanh",
+      "count": 1
+    },
+    {
+      "pair": "bảng trừ -> bảng nhân",
+      "count": 1
+    },
+    {
+      "pair": "bắp ngô -> nghe",
+      "count": 1
+    },
+    {
+      "pair": "bắt đền -> lỗi lầm",
+      "count": 1
+    },
+    {
+      "pair": "bộ đội -> thuyết phục",
+      "count": 1
+    },
+    {
+      "pair": "chia -> nhận xét",
+      "count": 1
+    },
+    {
+      "pair": "chiếc gối -> nghĩa bóng",
+      "count": 1
+    },
+    {
+      "pair": "chiếu -> dân tộc Khơ me",
+      "count": 1
+    },
+    {
+      "pair": "cháu họ -> ngữ pháp",
+      "count": 1
+    }
+  ]
+}

@@ -21,17 +21,11 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 
-# Local dataset artifacts (95MB+)
+# File quá nặng vượt/sát giới hạn 100MB của GitHub
 landmarks.npz
-label_map.json
-
-# Model checkpoints (tải từ Kaggle về local, tránh đẩy file nặng lên Git)
-checkpoints/*.pt
-checkpoints/*.pth
-checkpoints/*.pkl
+checkpoints/random_forest_best.pkl
 checkpoints/*.onnx
 checkpoints/*.h5
-checkpoints/*.task
 
 # Testing & Cache
 .pytest_cache/
