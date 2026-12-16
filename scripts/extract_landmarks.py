@@ -18,7 +18,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.features.extractor import ExtractorConfig, LandmarkExtractor
+from src.features.extractor import ExtractorConfig, LandmarkExtractor, read_video_frames
 
 VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
@@ -43,28 +43,7 @@ def _read_media_frames(path: Path, target_frames: int = 30) -> list[np.ndarray]:
     if path.suffix.lower() in IMAGE_EXTS:
         img = cv2.imread(str(path))
         return [cv2.cvtColor(img, cv2.COLOR_BGR2RGB)] if img is not None else []
-
-    cap = cv2.VideoCapture(str(path))
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    frames = []
-    if total > target_frames > 0:
-        indices = set(np.linspace(0, total - 1, target_frames, dtype=int).tolist())
-        idx = 0
-        while cap.isOpened():
-            ok, frame = cap.read()
-            if not ok:
-                break
-            if idx in indices:
-                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-            idx += 1
-    else:
-        while cap.isOpened():
-            ok, frame = cap.read()
-            if not ok:
-                break
-            frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-    cap.release()
-    return frames
+    return read_video_frames(path, max_frames=target_frames)
 
 
 def _process_one_file(item: tuple[str, int]) -> tuple[np.ndarray, int] | None:

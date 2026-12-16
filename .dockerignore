@@ -1,0 +1,17 @@
+.venv/
+venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+checkpoints/
+reports/
+kaggle/
+tests/
+docs/
+frontend/node_modules/
+frontend/dist/
+landmarks.npz
+label_map.json
+.vscode/
+.idea/

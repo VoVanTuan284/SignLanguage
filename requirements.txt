@@ -17,10 +17,6 @@ uvicorn[standard]>=0.57.0
 python-multipart>=0.0.34
 pydantic>=2.14.4
 
-# Frontend (Streamlit)
-streamlit>=1.68.0
-requests>=2.34.2
-
 # Testing
 pytest>=9.2.0
 httpx>=0.29.0

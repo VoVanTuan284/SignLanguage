@@ -1,0 +1,12 @@
+{
+  "model": "random_forest",
+  "family": "classical_ml",
+  "num_classes": 3315,
+  "evaluation_mode": "All-Classes Augmented Holdout",
+  "accuracy": 0.4342105263157895,
+  "unseen_video_accuracy": 0.36,
+  "f1_macro": 0.4037352294231915,
+  "precision_macro": 0.4065135568185012,
+  "recall_macro": 0.4280542986425339,
+  "inference_latency_ms": 0.6394692608553573
+}

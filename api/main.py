@@ -1,13 +1,27 @@
-"""FastAPI application entry point."""
+"""FastAPI application entry point with predictor lifespan management."""
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routers import health, predict
+
+from api.routers import health, predict, reports
+from src.inference.predictor import SignLanguagePredictor
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.predictor = SignLanguagePredictor()
+    try:
+        yield
+    finally:
+        app.state.predictor.close()
+
 
 app = FastAPI(
     title="Vietnamese Sign Language Recognition API",
     description="Backend phục vụ nhiều kiến trúc mô hình nhận diện Ngôn ngữ Ký hiệu Tiếng Việt.",
-    version="0.1.0",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -20,3 +34,4 @@ app.add_middleware(
 
 app.include_router(health.router, prefix="/api/v1", tags=["Health"])
 app.include_router(predict.router, prefix="/api/v1", tags=["Predict"])
+app.include_router(reports.router, prefix="/api/v1", tags=["Reports"])

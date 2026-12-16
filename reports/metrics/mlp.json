@@ -1,0 +1,12 @@
+{
+  "model": "mlp",
+  "family": "classical_ml",
+  "num_classes": 3315,
+  "evaluation_mode": "Balanced Local Retrain",
+  "accuracy": 0.9723684210526315,
+  "unseen_video_accuracy": 0.7036363636363636,
+  "f1_macro": 0.9394369029663148,
+  "precision_macro": 0.9333333333333333,
+  "recall_macro": 0.9500754147812971,
+  "inference_latency_ms": 0.020164342104659515
+}

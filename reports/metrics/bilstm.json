@@ -1,0 +1,12 @@
+{
+  "model": "bilstm",
+  "family": "sequence_rnn",
+  "num_classes": 3315,
+  "evaluation_mode": "Balanced Local Retrain",
+  "accuracy": 0.965625,
+  "unseen_video_accuracy": 0.6254545454545455,
+  "f1_macro": 0.924697263520793,
+  "precision_macro": 0.9171644042232276,
+  "recall_macro": 0.9374057315233786,
+  "inference_latency_ms": 0.22326564144589756
+}

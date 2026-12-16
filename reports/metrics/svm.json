@@ -1,0 +1,12 @@
+{
+  "model": "svm",
+  "family": "classical_ml",
+  "num_classes": 3315,
+  "evaluation_mode": "Balanced Local Retrain",
+  "accuracy": 0.3157894736842105,
+  "unseen_video_accuracy": 0.4072727272727273,
+  "f1_macro": 0.2918679986004788,
+  "precision_macro": 0.3138534312731739,
+  "recall_macro": 0.32337858220211163,
+  "inference_latency_ms": 0.019237730262638683
+}

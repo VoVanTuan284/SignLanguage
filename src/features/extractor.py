@@ -140,6 +140,33 @@ def resample_sequence(sequence: np.ndarray, target_length: int) -> np.ndarray:
     return ((1.0 - alpha) * sequence[low] + alpha * sequence[high]).astype(np.float32)
 
 
+def read_video_frames(video_path: str | Path, max_frames: int = 30) -> list[np.ndarray]:
+    """Read up to max_frames evenly spaced RGB frames from a video file."""
+    import cv2
+
+    cap = cv2.VideoCapture(str(video_path))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    frames: list[np.ndarray] = []
+    if total > max_frames > 0:
+        indices = set(np.linspace(0, total - 1, max_frames, dtype=int).tolist())
+        idx = 0
+        while cap.isOpened():
+            ok, frame = cap.read()
+            if not ok:
+                break
+            if idx in indices:
+                frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            idx += 1
+    else:
+        while cap.isOpened():
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    cap.release()
+    return frames
+
+
 class LandmarkExtractor:
     """Extract and normalize Pose + Hand landmarks using MediaPipe Tasks (>= 1.0)."""
 
@@ -212,13 +239,14 @@ class LandmarkExtractor:
         self._pose_landmarker = vision.PoseLandmarker.create_from_options(options)
         return self._pose_landmarker
 
-    def extract_frame(self, rgb_frame: np.ndarray) -> np.ndarray:
+    def extract_frame(self, rgb_frame: np.ndarray, return_raw: bool = False):
         """Extract normalized upper-body pose + hand features from a single RGB frame."""
         import mediapipe as mp
 
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb_frame))
         output = np.zeros(self.feature_dim, dtype=np.float32)
         offset = 0
+        raw_preview: dict[str, list] = {"pose": [], "hands": []}
 
         if self.config.use_pose:
             pose_res = self._get_pose_landmarker().detect(mp_image)
@@ -230,6 +258,8 @@ class LandmarkExtractor:
                     normalize=self.config.normalize_landmarks,
                     include_geometric=self.config.include_geometric_features,
                 )
+                if return_raw:
+                    raw_preview["pose"] = [[round(float(lm.x), 4), round(float(lm.y), 4)] for lm in lms]
             offset = self.pose_dim
 
         hand_res = self._get_hand_landmarker().detect(mp_image)
@@ -243,15 +273,38 @@ class LandmarkExtractor:
             )
             start = offset + idx * per_hand
             output[start : start + per_hand] = vec
+            if return_raw:
+                raw_preview["hands"].append(
+                    [[round(float(lm.x), 4), round(float(lm.y), 4)] for lm in hand_lms]
+                )
 
+        if return_raw:
+            return output, raw_preview
         return output
 
-    def extract_sequence(self, rgb_frames: list[np.ndarray]) -> np.ndarray:
+    def extract_sequence(self, rgb_frames: list[np.ndarray], return_preview: bool = False):
         """Extract and temporally resample landmarks to (sequence_length, feature_dim)."""
         if not rgb_frames:
-            return np.zeros((self.config.sequence_length, self.feature_dim), dtype=np.float32)
-        frame_vectors = np.stack([self.extract_frame(frame) for frame in rgb_frames], axis=0)
-        return resample_sequence(frame_vectors, self.config.sequence_length)
+            empty = np.zeros((self.config.sequence_length, self.feature_dim), dtype=np.float32)
+            return (empty, {"pose": [], "hands": []}, 0.0) if return_preview else empty
+
+        vectors = []
+        last_preview: dict[str, list] = {"pose": [], "hands": []}
+        hand_frames = 0
+        for idx, frame in enumerate(rgb_frames):
+            if return_preview and idx == len(rgb_frames) - 1:
+                vec, last_preview = self.extract_frame(frame, return_raw=True)
+            else:
+                vec = self.extract_frame(frame)
+            if np.any(vec[self.pose_dim :] != 0.0):
+                hand_frames += 1
+            vectors.append(vec)
+
+        resampled = resample_sequence(np.stack(vectors, axis=0), self.config.sequence_length)
+        if return_preview:
+            hand_ratio = round(hand_frames / len(rgb_frames), 4)
+            return resampled, last_preview, hand_ratio
+        return resampled
 
     def close(self) -> None:
         """Release MediaPipe landmarker resources."""

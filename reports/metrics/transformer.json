@@ -1,0 +1,12 @@
+{
+  "model": "transformer",
+  "family": "transformer_stgcn",
+  "num_classes": 3315,
+  "evaluation_mode": "Balanced Local Retrain",
+  "accuracy": 0.9745065789473685,
+  "unseen_video_accuracy": 0.72,
+  "f1_macro": 0.9437606837606838,
+  "precision_macro": 0.9381598793363499,
+  "recall_macro": 0.9533936651583711,
+  "inference_latency_ms": 0.2076176973691633
+}
